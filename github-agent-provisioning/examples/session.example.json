@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "host_kind": "github.com",
+  "api_base_url": "https://api.example.invalid",
+  "git_host": "git.example.invalid",
+  "completed_steps": ["discover-os"],
+  "current_step": "choose-roles",
+  "roles": [
+    {
+      "role": "developer",
+      "app_name": "example-developer-agent",
+      "app_id": "100000",
+      "client_id": "Iv1.exampleclientid",
+      "installation_id": "100000",
+      "bot_login": "",
+      "bot_user_id": "",
+      "repositories": ["example-org/example-repo"],
+      "permissions": {
+        "metadata": "read",
+        "contents": "write"
+      },
+      "credential_storage": "filesystem:/opt/agent-keys/developer.pem",
+      "validation": {}
+    }
+  ],
+  "notes": [
+    "Identifiers are synthetic. Leave a field empty until a command in this session returns it."
+  ]
+}
