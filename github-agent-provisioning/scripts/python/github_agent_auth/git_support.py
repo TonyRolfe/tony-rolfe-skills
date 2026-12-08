@@ -26,8 +26,7 @@ TOKEN_ENV_NAMES = (
     "GIT_CONFIG_PARAMETERS",
 )
 
-NETWORK_COMMANDS = frozenset({"clone", "fetch", "pull", "push", "ls-remote", "submodule"})
-VALUE_OPTIONS = frozenset({"-c", "--config", "-C", "--git-dir", "--work-tree"})
+VALUE_OPTIONS = frozenset({"-c", "--config", "--config-env", "-C", "--git-dir", "--work-tree", "--namespace"})
 
 
 class GitPolicyError(ValueError):
@@ -158,12 +157,38 @@ def _positionals(arguments: Sequence[str]) -> tuple:
     return subcommand, values
 
 
+_CONFIG_OPTIONS = frozenset({"-c", "--config", "--config-env"})
+_LOCATION_OPTIONS = frozenset({"-C", "--git-dir", "--work-tree", "--namespace"})
+_EXPLICIT_URL_COMMANDS = frozenset({"clone", "fetch", "pull", "push", "ls-remote"})
+
+
+def _reject_overrides(arguments: Sequence[str]) -> None:
+    """User arguments are appended after the hardened -c options, so they can override them."""
+    args = list(arguments)
+    if args and args[0] == "git":
+        args = args[1:]
+    ended = False
+    for arg in args:
+        if arg == "--":
+            ended = True
+            continue
+        if ended:
+            continue
+        lowered = arg.lower()
+        bare = lowered.split("=", 1)[0]
+        if bare in _CONFIG_OPTIONS or (lowered.startswith("-c") and lowered != "-c"):
+            raise GitPolicyError("refusing a Git configuration override")
+        if bare in _LOCATION_OPTIONS or lowered.startswith("--git-dir=") or lowered.startswith("--work-tree=") or lowered.startswith("--namespace="):
+            raise GitPolicyError("refusing a Git option that changes the repository location")
+
+
 def validate_git_arguments(
     arguments: Sequence[str],
     snapshot: str,
     config: AppConfig,
     role: RoleConfig,
 ) -> None:
+    _reject_overrides(arguments)
     parsed = parse_git_config_snapshot(snapshot)
     if parsed["extra_header"]:
         raise GitPolicyError(
@@ -173,19 +198,18 @@ def validate_git_arguments(
     if effective_url(host_prefix, parsed["rewrites"]) != host_prefix:
         raise GitPolicyError("Git url.insteadOf rewrites the configured host")
     subcommand, values = _positionals(arguments)
-    checked = False
-    for item in values:
-        remote_url = parsed["remotes"].get(item)
-        if remote_url or "://" in item or item.startswith("git@"):
-            assert_repository_url(remote_url or item, config, role, parsed["rewrites"])
-            checked = True
-    if subcommand in NETWORK_COMMANDS and not checked:
-        if "origin" in parsed["remotes"]:
-            assert_repository_url(parsed["remotes"]["origin"], config, role, parsed["rewrites"])
-        elif len(parsed["remotes"]) == 1:
-            assert_repository_url(next(iter(parsed["remotes"].values())), config, role, parsed["rewrites"])
-        else:
-            raise GitPolicyError("network Git command has no HTTPS repository URL to validate")
+    if subcommand == "submodule":
+        raise GitPolicyError("git submodule is unsupported because its URLs come from repository config")
+    explicit_urls = [item for item in values if "://" in item or item.startswith("git@")]
+    if subcommand in _EXPLICIT_URL_COMMANDS:
+        if len(explicit_urls) != 1:
+            raise GitPolicyError(
+                "this Git command must name exactly one explicit https URL; "
+                "remote names, push URLs, and branch remotes are not accepted"
+            )
+        assert_repository_url(explicit_urls[0], config, role, parsed["rewrites"])
+    elif explicit_urls or any(item in parsed["remotes"] for item in values):
+        raise GitPolicyError("only clone, fetch, pull, push, and ls-remote may receive a repository URL")
 
 
 def build_git_plan(

@@ -34,9 +34,8 @@ API examples on those pages used `X-GitHub-Api-Version: 2026-03-10`.
 ## Unverified on purpose
 
 - A REST key named for the "Repository creation" UI permission. It was not in the installation-token schema reviewed.
-- Windows Credential Manager as storage for an arbitrary PEM.
 - Linux `secret-tool` behavior on machines where it is not installed.
 - The noreply email address of a GitHub App bot.
-- PowerShell script behavior. The scripts were written and not executed.
+- Behavior on Ubuntu. macOS is the environment where the automated tests were executed.
 - Any GitHub Enterprise Server version the user has not named.
 - IBM Bob product flags and sandbox behavior.

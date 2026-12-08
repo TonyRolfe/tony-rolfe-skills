@@ -1,7 +1,7 @@
 ---
 name: github-agent-provisioning
 description: Guides interactive provisioning of dedicated GitHub App identities for AI agents, including least-privilege permissions, private-key handling, installation-token authentication, validation, rotation, and decommissioning. Use when the user wants to provision, rotate, validate, or retire a GitHub App for an agent, or mentions github-agent-provisioning, agent GitHub credentials, installation tokens, or separate bot identities.
-compatibility: Python 3.9+ and the cryptography package for the reference scripts. Git and HTTPS access to the configured GitHub API host for live checks. macOS, Linux, Windows, and WSL. Independent of any specific IDE or model provider.
+compatibility: Python 3.9+ and the cryptography package for the reference scripts. Git and HTTPS access to the configured GitHub API host for live checks. Supported on macOS and Ubuntu. Ubuntu testing is deferred. Independent of any specific IDE or model provider.
 metadata:
   version: "1.0"
 ---

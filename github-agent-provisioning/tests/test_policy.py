@@ -73,6 +73,30 @@ class GitPlanTests(unittest.TestCase):
                 "/opt/helpers/git-credential-helper.sh",
             )
 
+    def test_plan_rejects_config_overrides_and_implicit_remotes(self) -> None:
+        helper = "/opt/helpers/git-credential-helper.sh"
+        url = "https://git.example.invalid/example-org/example-repo.git"
+        snapshot = "\n".join([
+            "remote.origin.url https://git.example.invalid/example-org/example-repo.git",
+            "remote.origin.pushurl git@git.example.invalid:example-org/example-repo.git",
+            "remote.pushdefault origin",
+            "branch.main.remote origin",
+        ])
+        for arguments in (
+            ["git", "-c", "credential.helper=", "status"],
+            ["git", "--config-env=foo=BAR", "status"],
+            ["git", "-C", "/tmp", "status"],
+            ["git", "push"],
+            ["git", "push", "origin"],
+            ["git", "fetch"],
+            ["git", "submodule", "update"],
+        ):
+            with self.assertRaises(GitPolicyError):
+                build_git_plan(arguments, snapshot, self.config, self.role, helper)
+        plan = build_git_plan(["git", "push", url], snapshot, self.config, self.role, helper)
+        self.assertIn(url, plan["argv"])
+        self.assertNotIn("-c", plan["argv"][plan["argv"].index("push"):])
+
     def test_gh_plan_keeps_token_out_of_argv_and_rejects_other_repos(self) -> None:
         plan = plan_gh(
             ["api", "user"],
@@ -101,3 +125,50 @@ class GitPlanTests(unittest.TestCase):
                 self.role,
                 "ghs_examplesecret",
             )
+
+    def test_wrapper_keeps_snapshot_off_disk_and_rejects_overrides(self) -> None:
+        import os
+        import subprocess
+        root = Path(__file__).resolve().parents[1]
+        script = root / "scripts" / "bash" / "invoke-git.sh"
+        source = script.read_text(encoding="utf-8")
+        self.assertNotIn("mktemp", source)
+        self.assertNotIn("--snapshot-file", source)
+        env = os.environ.copy()
+        env["GIT_CONFIG_GLOBAL"] = "/dev/null"
+        env["GIT_CONFIG_SYSTEM"] = "/dev/null"
+        venv_bin = root / ".venv" / "bin"
+        if venv_bin.is_dir():
+            env["PATH"] = str(venv_bin) + os.pathsep + env.get("PATH", "")
+        rejected = subprocess.run(
+            [
+                "bash", str(script),
+                "--mode", "provisioning",
+                "--role", "developer",
+                "--config", str(root / "examples" / "config.example.json"),
+                "--", "git", "-c", "credential.helper=", "status",
+            ],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(rejected.returncode, 6, rejected.stderr)
+        self.assertIn("configuration override", rejected.stderr)
+        self.assertNotIn("BEGIN ", rejected.stderr)
+        allowed = subprocess.run(
+            [
+                "bash", str(script),
+                "--mode", "provisioning",
+                "--role", "developer",
+                "--config", str(root / "examples" / "config.example.json"),
+                "--", "git", "status", "--short",
+            ],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(allowed.returncode, 0, allowed.stderr)

@@ -20,7 +20,6 @@ MAX_CONFIG_BYTES = 64 * 1024
 _ROLE_NAME = re.compile(r"^[a-z][a-z0-9-]{0,62}$")
 _ID_STRING = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 _REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
 _SECRET_MARKERS = (
     "-----BEGIN ",
     "PRIVATE KEY",
@@ -236,18 +235,8 @@ def _absolute_path(value: object, role: str) -> Path:
 
 
 def _is_absolute_path(value: str) -> bool:
-    """Absolute on the current OS, or a Windows drive/UNC path on any OS.
-
-    Windows paths are recognized during validation on macOS and Linux so a
-    config file can be checked before it is copied to a Windows host. The
-    reference utility still opens the path with the host's native path rules
-    when it actually reads the key.
-    """
-    if Path(value).is_absolute():
-        return True
-    if _WINDOWS_ABSOLUTE.match(value):
-        return True
-    return value.startswith("\\\\")
+    """Absolute path on macOS or Linux. Windows paths are not accepted."""
+    return Path(value).is_absolute()
 
 
 def _digits(value: object, field: str) -> str:

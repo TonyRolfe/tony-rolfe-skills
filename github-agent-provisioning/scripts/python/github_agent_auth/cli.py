@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -109,12 +110,12 @@ def _dispatch(args: argparse.Namespace, config: AppConfig, role: RoleConfig, out
         })
         return EXIT_OK
     if command == "plan-git":
-        snapshot = _read_snapshot(args.snapshot_file)
+        snapshot = _read_snapshot(args)
         plan = build_git_plan(_command_args(args), snapshot, config, role, args.helper)
         _emit(output, {"argv": plan["argv"]})
         return EXIT_OK
     if command == "exec-git":
-        snapshot = _read_snapshot(args.snapshot_file)
+        snapshot = _read_snapshot(args)
         plan = build_git_plan(_command_args(args), snapshot, config, role, args.helper)
         _replace_process(plan["argv"], plan["env"], error)
         return EXIT_USAGE
@@ -239,8 +240,12 @@ def _exec_gh(args: argparse.Namespace, config: AppConfig, role: RoleConfig, erro
 
 
 def _replace_process(argv: Sequence[str], env: Mapping[str, str], error: TextIO) -> None:
+    executable = shutil.which(argv[0], path=env.get("PATH"))
+    if not executable:
+        error.write("could not start {0}\n".format(argv[0]))
+        return
     try:
-        os.execve(argv[0], list(argv), dict(env))
+        os.execve(executable, list(argv), dict(env))
     except OSError:
         error.write("could not start {0}\n".format(argv[0]))
 
@@ -252,10 +257,15 @@ def _command_args(args: argparse.Namespace) -> list:
     return values
 
 
-def _read_snapshot(path: Optional[str]) -> str:
-    if not path:
-        return ""
-    return Path(path).read_text(encoding="utf-8")
+def _read_snapshot(args: argparse.Namespace) -> str:
+    fd = getattr(args, "snapshot_fd", None)
+    if fd not in (None, -1):
+        with os.fdopen(int(fd), "r", encoding="utf-8") as handle:
+            return handle.read()
+    path = getattr(args, "snapshot_file", "") or ""
+    if path:
+        return Path(path).read_text(encoding="utf-8")
+    return ""
 
 
 def _select_role(args: argparse.Namespace, config: AppConfig, error: TextIO) -> RoleConfig:
@@ -350,6 +360,7 @@ def _parser() -> argparse.ArgumentParser:
     for name in ("plan-git", "exec-git"):
         git_parser = sub.add_parser(name)
         git_parser.add_argument("--snapshot-file", default="")
+        git_parser.add_argument("--snapshot-fd", type=int, default=-1)
         git_parser.add_argument("--helper", required=True)
         git_parser.add_argument("command_args", nargs=argparse.REMAINDER)
     credential = sub.add_parser("git-credential")

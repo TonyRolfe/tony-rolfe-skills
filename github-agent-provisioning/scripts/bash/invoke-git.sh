@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one Git command over HTTPS using the reference credential helper.
-# The child environment drops human tokens, askpass, SSH, and injected Git config.
+# The Git config snapshot stays on a pipe. It is not written to disk.
 # Usage:
 #   GITHUB_AGENT_ISOLATION=os-account GITHUB_AGENT_ENFORCED_ROLE=developer \
 #   invoke-git.sh --config /absolute/config.json -- git ls-remote https://git.example.invalid/example-org/example-repo.git
@@ -34,15 +34,12 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 helper="${script_dir}/git-credential-helper.sh"
 export PYTHONPATH="${script_dir}/../python${PYTHONPATH:+:$PYTHONPATH}"
 
-snapshot=$(mktemp)
-chmod 600 "$snapshot"
-trap 'rm -f "$snapshot"' EXIT
-git config --show-origin --get-regexp '^(url\..*\.(insteadof|pushinsteadof)|http\..*extraheader|remote\..*\.url)$' >"$snapshot" 2>/dev/null || true
-
 cli_args=(--config "$config" --mode "$mode")
 if [[ "$mode" == "provisioning" ]]; then
   cli_args+=(--role "$role")
 fi
 
+# File descriptor 3 carries the config snapshot. stdin stays available for Git.
+exec 3< <(git config --show-origin --get-regexp '^(url\..*\.(insteadof|pushinsteadof)|http\..*extraheader|remote\..*\.url)$' 2>/dev/null || true)
 exec python3 -m github_agent_auth "${cli_args[@]}" exec-git \
-  --snapshot-file "$snapshot" --helper "$helper" -- "$@"
+  --snapshot-fd 3 --helper "$helper" -- "$@"

@@ -19,10 +19,9 @@ Use one directory per app, outside every repository. Suggested paths:
 
 | OS | Directory |
 |----|-----------|
-| macOS and Linux | `/opt/agent-keys` or `$HOME/.config/github-agent-keys` |
-| Windows | `C:\AgentKeys\<role>` |
+| macOS and Ubuntu | `/opt/agent-keys` or `$HOME/.config/github-agent-keys` |
 
-macOS and Linux, after the user agrees:
+macOS and Ubuntu, after the user agrees:
 
 ```bash
 bash scripts/bash/protect-key-dir.sh /absolute/directory
@@ -31,16 +30,7 @@ bash scripts/bash/move-key.sh /absolute/download.pem /absolute/directory/role.pe
 
 The scripts create mode `0700` and move the file to mode `0600`. They refuse to run as root unless `ALLOW_ROOT=1`. They do not print the file. `mv` removes the source path. It does not scrub SSD, Time Machine, or the browser's download record. Tell the user to remove the download from the browser's list as well, and that secure deletion of the old blocks is not guaranteed.
 
-Windows, after the user agrees, in a PowerShell session that was not started as Administrator unless the key must be owned by that administrator:
-
-```powershell
-.\scripts\powershell\Protect-KeyDirectory.ps1 -Path C:\AgentKeys\developer
-Move-Item -Path $env:USERPROFILE\Downloads\downloaded.pem -Destination C:\AgentKeys\developer\developer.pem
-```
-
-The ACL script disables inheritance and grants the current user full control. It was not executed on Windows in the authoring environment. If `Set-Acl` fails, stop and leave the key unmoved. Do not claim the ACL is correct until the user confirms the security descriptor.
-
-On POSIX the reference utility refuses a key whose mode includes group or other access. On Windows, mode bits are not a substitute for the ACL script.
+The reference utility refuses a key whose mode includes group or other access.
 
 ## Operating system stores
 
@@ -49,8 +39,7 @@ Verified only to the extent noted.
 | Store | What was verified | How to use it here |
 |-------|-------------------|--------------------|
 | macOS Keychain | `security add-generic-password` stores a generic secret string. `security find-generic-password -w` prints that secret to stdout | An operator may store the PEM as the secret. Do not run `-w` where the agent captures stdout. The reference utility does not read the Keychain. Integrating it without a broker would still expose the PEM to the same user |
-| Windows Credential Manager | Present on Windows. `cmdkey` stores Windows credentials. This authoring pass did not verify that it accepts a multi-line PEM or what the size limit is | Do not claim PEM storage works. Use the ACL-restricted file until a vault is available |
-| Linux Secret Service | `secret-tool` (libsecret) stores a secret string when the daemon and a keyring are unlocked. It is not installed on every distribution | Check `command -v secret-tool` during discovery. If it is missing, do not describe libsecret as available. The reference utility does not call it |
+| Linux Secret Service | `secret-tool` (libsecret) stores a secret string when the daemon and a keyring are unlocked. It is not installed on every Ubuntu system | Check `command -v secret-tool` during discovery. If it is missing, do not describe libsecret as available. The reference utility does not call it |
 | Key vault (Azure Key Vault or equivalent) | GitHub recommends a sign-only vault | Prefer this when the user already operates one. Do not provision a new cloud vault from this skill |
 
 ## Isolation

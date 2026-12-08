@@ -72,10 +72,9 @@ New-Item -ItemType Junction -Path .bob\skills\github-agent-provisioning `
 
 | Platform | Requirements |
 |----------|-------------|
-| macOS | `git`, `bash` (pre-installed). `github-agent-provisioning` also needs Python 3.9+ and the `cryptography` package for its reference scripts. Intel and Apple Silicon are both in scope; automated tests for that skill were run on the authoring Mac only. |
-| Linux | `git`, `bash` (pre-installed on most distros). Same Python requirement for `github-agent-provisioning`. |
-| Windows | `git` on PATH, PowerShell 5.1+ or [PowerShell 7+](https://github.com/PowerShell/PowerShell) (`pwsh`). Python 3.9+ for `github-agent-provisioning`. The PowerShell helper scripts in that skill were not executed during authoring. |
-| WSL | Use the Linux requirements inside the distro. A Windows key file is not automatically visible there. |
+| macOS | `git`, `bash` (pre-installed). `github-agent-provisioning` also needs Python 3.9+ and the `cryptography` package. Automated tests for that skill ran on the authoring Mac. |
+| Ubuntu | `git`, `bash`, Python 3.9+, and `cryptography` for `github-agent-provisioning`. That skill targets Ubuntu. Those tests have not been run yet. |
+| Windows | `git` on PATH, PowerShell 5.1+ or [PowerShell 7+](https://github.com/PowerShell/PowerShell) (`pwsh`), for the other skills. `github-agent-provisioning` does not support Windows. |
 
 Other agent applications can load the same skill from their own skill directories. Cursor uses `.cursor/skills` or `.agents/skills` (and the user-level equivalents). Claude Code uses `.claude/skills`. Codex uses `.agents/skills` or `.codex/skills`, depending on the installed surface. GitHub Copilot uses `.github/skills` or `~/.copilot/skills`. Confirm the directory in that product's current docs before linking. Do not overwrite a directory that is already there.
 

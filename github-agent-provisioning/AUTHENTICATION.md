@@ -38,7 +38,7 @@ Copy [examples/config.example.json](examples/config.example.json) to a path outs
 
 ## Commands
 
-From the skill directory, or via `scripts/bash/invoke-auth.sh` / `scripts/powershell/Invoke-Auth.ps1`:
+From the skill directory, or via `scripts/bash/invoke-auth.sh`:
 
 ```bash
 export PYTHONPATH="scripts/python${PYTHONPATH:+:$PYTHONPATH}"
@@ -83,11 +83,11 @@ bash scripts/bash/invoke-git.sh --config /absolute/config.json --mode provisioni
 
 The noreply pattern `{id}+{login}@users.noreply.github.com` is GitHub.com's documented form for a user's private noreply address. Whether a GitHub App bot uses that same address was not verified while writing this skill. Use an address the user confirms, or the address shown on the bot's profile. Do not invent the numeric ID or the domain. Enterprise Server can use a different domain.
 
-Push and fetch go through `invoke-git.sh` or `Invoke-Git.ps1`. The child sets `GIT_TERMINAL_PROMPT=0`, clears askpass, SSH, and `GIT_CONFIG_*` injections, resets `credential.helper`, sets `credential.useHttpPath=true`, and refuses the command when the effective URL is SSH, a different host, a repository outside the role, an `insteadOf` rewrite of the configured host, or an `http.extraHeader`. The credential helper then refuses a fill whose path is missing or outside the role. The wrapper clears inherited token variables in the child. It does not unset those variables in the parent shell. The PowerShell scripts restore any variables they clear.
+Push and fetch go through `invoke-git.sh`. The child sets `GIT_TERMINAL_PROMPT=0`, clears askpass, SSH, and `GIT_CONFIG_*` injections, resets `credential.helper`, and sets `credential.useHttpPath=true`. Network commands must pass exactly one explicit `https://` URL. Remote names are refused because `pushurl`, `remote.pushDefault`, and branch remotes can select a different destination. Arguments that override configuration (`-c`, `--config`, `--config-env`) or relocate the repository (`-C`, `--git-dir`, `--work-tree`) are refused, because they are appended after the hardened options. The wrapper also refuses an `insteadOf` rewrite of the configured host, an `http.extraHeader`, or a URL that is SSH, on another host, or outside the role. The config snapshot is passed on a pipe and is not written to disk. The wrapper clears inherited token variables in the child and does not unset them in the parent shell.
 
 `url.insteadOf` is not edited in the user's Git config. The wrapper fails closed instead.
 
-`gh` must not be logged in as the bot through `gh auth login`, because that writes user-level configuration. Use `invoke-gh.sh` or `Invoke-Gh.ps1`. Those commands put `GH_TOKEN` only in the child environment, point `GH_CONFIG_DIR` at an empty directory so the human `hosts.yml` is not read, and reject an explicit repository or URL outside the role. They do not put the token in arguments. Do not capture their output if a later `gh` error might echo a request header; the wrappers themselves do not print the token.
+`gh` must not be logged in as the bot through `gh auth login`, because that writes user-level configuration. Use `invoke-gh.sh`. That command puts `GH_TOKEN` only in the child environment, points `GH_CONFIG_DIR` at an empty directory so the human `hosts.yml` is not read, and rejects an explicit repository or URL outside the role. It does not put the token in arguments. Do not capture its output if a later `gh` error might echo a request header; the wrapper itself does not print the token.
 
 ## GitHub API
 

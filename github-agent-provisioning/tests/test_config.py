@@ -60,12 +60,12 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 load_config(path)
 
-    def test_windows_absolute_path_is_accepted_on_any_host(self) -> None:
+    def test_windows_path_is_rejected(self) -> None:
         with temporary_directory() as raw:
             path = Path(raw) / "config.json"
             write_config(path, r"C:\AgentKeys\developer.pem")
-            loaded = load_config(path)
-            self.assertTrue(str(loaded.roles["developer"].private_key_path).startswith("C:"))
+            with self.assertRaises(ConfigError):
+                load_config(path)
 
     def test_short_repository_names_are_derived_from_full_names(self) -> None:
         with temporary_directory() as raw:

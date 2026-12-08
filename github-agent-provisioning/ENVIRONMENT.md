@@ -16,7 +16,7 @@ uname -sm
 echo "$SHELL"
 ```
 
-Linux:
+Linux (Ubuntu):
 
 ```bash
 uname -sm
@@ -24,17 +24,9 @@ uname -sm
 echo "$SHELL"
 ```
 
-Windows PowerShell:
+This skill supports macOS and Ubuntu. Stop if the host is neither.
 
-```powershell
-[System.Environment]::OSVersion.VersionString
-$env:PROCESSOR_ARCHITECTURE
-$PSVersionTable.PSVersion
-```
-
-WSL: run the Linux commands inside the distro and also record `uname -a`. Do not assume the Windows credential store is visible inside the distro.
-
-Package managers: record which of `brew`, `apt`, `dnf`, `pacman`, or `winget` exist (`command -v` or `Get-Command`). Do not install anything yet.
+Package managers: record which of `brew` or `apt` exist (`command -v`). Do not install anything yet.
 
 ## Git, GitHub CLI, and Python
 
@@ -43,8 +35,6 @@ git --version
 gh --version
 python3 --version
 ```
-
-On Windows, `python --version` may be the launcher. Record the interpreter the reference utility will actually use.
 
 `gh` is optional. If it is missing, say so and continue with Git and HTTPS. Do not install the CLI unless the user asks.
 
@@ -68,8 +58,6 @@ for name in GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN SS
   if [ -n "${!name:-}" ]; then printf '%s=set\n' "$name"; else printf '%s=unset\n' "$name"; fi
 done
 ```
-
-PowerShell equivalent: test `[string]::IsNullOrEmpty((Get-Item "Env:$name" -ErrorAction SilentlyContinue).Value)` and print `set` or `unset`.
 
 Record helper *names* and signing *modes*. Do not change them.
 
@@ -115,8 +103,7 @@ If a command is missing or its help text does not document the flag, record "not
 Record what exists. Do not read the stored secret.
 
 - macOS: `security list-keychains`. Do not run `find-generic-password -w`.
-- Windows: Credential Manager is present with the OS. This skill does not claim it can store an arbitrary PEM. See [CREDENTIAL-SECURITY.md](CREDENTIAL-SECURITY.md).
-- Linux: `command -v secret-tool`. If it is absent, do not claim libsecret is available.
+- Ubuntu: `command -v secret-tool`. If it is absent, do not claim libsecret is available.
 - A key vault or hardware security module is preferable when the user already has one. Do not sign the user up for a new vendor from this skill.
 
 ## Existing GitHub Apps

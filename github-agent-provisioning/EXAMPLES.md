@@ -75,4 +75,4 @@ GITHUB_AGENT_ISOLATION=os-account GITHUB_AGENT_ENFORCED_ROLE=developer \
   ls-remote https://git.example.invalid/example-org/example-repo.git
 ```
 
-Windows uses `scripts/powershell/Invoke-Auth.ps1` and `Invoke-Git.ps1`. Those scripts were not executed during authoring.
+This skill does not ship Windows scripts. Install and run it with the bash scripts on macOS or Ubuntu.

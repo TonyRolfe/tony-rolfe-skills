@@ -15,7 +15,7 @@ A separate IDE profile, window, worktree, or directory is not a security boundar
 | IBM Bob | Not found in public IBM documentation during authoring | This repository's existing convention is `~/.bob/skills/<skill>` pointing at a clone under `~/.bob/skills-src/` | Treat the Bob path as this repository's install convention, not as a verified product security boundary |
 | Generic terminal agent | Whichever directory that agent documents | Same | If the agent has no skill loader, the human follows this skill as a checklist |
 
-This repository's install instructions use symbolic links on macOS and Linux and directory junctions on Windows. Do not replace a destination that already exists.
+This skill installs with the bash instructions above, on macOS or Ubuntu. Windows is not a supported environment for `github-agent-provisioning`. The Windows junction instructions remain for the other skills in this repository.
 
 ## For each application, verify before instructing
 
@@ -25,7 +25,7 @@ Ask the user to run the version command only if the binary exists. Record the ve
 - Whether the agent runs locally or in a cloud sandbox.
 - Which environment variables the agent process inherits. Assume it inherits the user's `GITHUB_TOKEN`, Git credential helper, and SSH agent unless a sandbox document says those are blocked. [ENVIRONMENT.md](ENVIRONMENT.md) records what is set, without printing values.
 - Whether a sandbox allows outbound HTTPS to the GitHub API host and can execute `python3`.
-- How to point the agent at `scripts/bash/invoke-git.sh` or the PowerShell equivalent without pasting a token into the prompt.
+- How to point the agent at `scripts/bash/invoke-git.sh` without pasting a token into the prompt.
 
 Do not invent a setting key, a command-line flag, or a sandbox feature. If the documentation does not mention it, say it is undocumented and use the generic procedure below.
 
@@ -35,7 +35,7 @@ Do not invent a setting key, a command-line flag, or a sandbox feature. If the d
 2. Keep the private key and `config.json` outside the workspace.
 3. Start the agent under an OS account that can read only that role's key.
 4. Set `GITHUB_AGENT_ENFORCED_ROLE` in the service or launcher environment.
-5. Tell the agent to call `invoke-git.sh` or `Invoke-Git.ps1` for Git HTTPS. Do not tell it to print tokens.
+5. Tell the agent to call `invoke-git.sh` for Git HTTPS. Do not tell it to print tokens.
 6. Validate with [VALIDATION.md](VALIDATION.md).
 
 ## Cloud agents
