@@ -21,7 +21,7 @@ Dependency: `cryptography` in `scripts/python/requirements.txt`. Tests on the au
 
 | Mode | Who may use it | Role source |
 |------|----------------|-------------|
-| `agent` (default) | Routine agent operations | `GITHUB_AGENT_ENFORCED_ROLE` only. A different `--role` exits 4 |
+| `agent` (default) | A process that already has one role's key because the OS account, container, VM, or broker arranged that | `GITHUB_AGENT_ISOLATION` must be `os-account`, `container`, `virtual-machine`, or `credential-broker`. `GITHUB_AGENT_ENFORCED_ROLE` must name the only role in the config file. A different `--role` or `--config` exits 4. Setting these variables from inside the agent does not create the isolation |
 | `provisioning` | A human provisioning session | `--role` is required. If the enforced variable is set, it must match. The utility prints that this is not a security boundary |
 
 There is no `--private-key` override. The path comes from the config for that role. Agent mode cannot point the process at a different role's key by argument. A human who can edit the config file can. Keep the config writable only by the administrator account.
@@ -83,19 +83,11 @@ bash scripts/bash/invoke-git.sh --config /absolute/config.json --mode provisioni
 
 The noreply pattern `{id}+{login}@users.noreply.github.com` is GitHub.com's documented form for a user's private noreply address. Whether a GitHub App bot uses that same address was not verified while writing this skill. Use an address the user confirms, or the address shown on the bot's profile. Do not invent the numeric ID or the domain. Enterprise Server can use a different domain.
 
-Push and fetch:
+Push and fetch go through `invoke-git.sh` or `Invoke-Git.ps1`. The child sets `GIT_TERMINAL_PROMPT=0`, clears askpass, SSH, and `GIT_CONFIG_*` injections, resets `credential.helper`, sets `credential.useHttpPath=true`, and refuses the command when the effective URL is SSH, a different host, a repository outside the role, an `insteadOf` rewrite of the configured host, or an `http.extraHeader`. The credential helper then refuses a fill whose path is missing or outside the role. The wrapper clears inherited token variables in the child. It does not unset those variables in the parent shell. The PowerShell scripts restore any variables they clear.
 
-```bash
-GITHUB_AGENT_ENFORCED_ROLE=developer \
-  bash scripts/bash/invoke-git.sh --config /absolute/config.json -- \
-  ls-remote https://git.example.invalid/example-org/example-repo.git
-```
+`url.insteadOf` is not edited in the user's Git config. The wrapper fails closed instead.
 
-The wrapper clears inherited `GH_TOKEN`, `GITHUB_TOKEN`, `GH_ENTERPRISE_TOKEN`, `GITHUB_ENTERPRISE_TOKEN`, and `SSH_AUTH_SOCK` in the child, resets `credential.helper`, and refuses `git@` and `ssh://` URLs. It does not unset those variables in the parent shell.
-
-`url.insteadOf` in a Git config can still rewrite HTTPS to SSH and then use the human's SSH key. `check-git-fallback` prints matching helper and insteadOf lines after redaction. If any insteadOf rule touches this host, stop and ask the user to disable it for the agent account. Do not delete it from the human's global config yourself.
-
-`gh` must not be logged in as the bot through `gh auth login`, because that writes user-level configuration. For a single command, the human can set `GH_TOKEN` in a child environment to an installation token. The reference utility will not print the token, so do not ask the agent to construct that environment by capturing `askpass`. Prefer the Git wrapper. If `gh` is required, run it on an account whose `GH_TOKEN` is injected by the operating system, not by the chat. `GH_HOST` selects the host and does not by itself grant access.
+`gh` must not be logged in as the bot through `gh auth login`, because that writes user-level configuration. Use `invoke-gh.sh` or `Invoke-Gh.ps1`. Those commands put `GH_TOKEN` only in the child environment, point `GH_CONFIG_DIR` at an empty directory so the human `hosts.yml` is not read, and reject an explicit repository or URL outside the role. They do not put the token in arguments. Do not capture their output if a later `gh` error might echo a request header; the wrappers themselves do not print the token.
 
 ## GitHub API
 

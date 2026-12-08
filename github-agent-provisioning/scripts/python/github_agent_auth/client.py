@@ -74,6 +74,7 @@ class GitHubAppClient:
         self._transport = transport
         self._clock = clock
         self._cached: Optional[InstallationToken] = None
+        self._installation_policy_ok = False
 
     def verify_app(self) -> Mapping[str, object]:
         status, payload = self._request("GET", "/app", jwt=self._jwt(), ok=(200,))
@@ -124,6 +125,9 @@ class GitHubAppClient:
         now = self._clock()
         if self._cached and not force and not self._cached.expired(now):
             return self._cached
+        if not self._installation_policy_ok:
+            self.get_installation()
+            self._installation_policy_ok = True
         body = {
             "repositories": list(self.role.repository_names),
             "permissions": dict(self.role.permissions),

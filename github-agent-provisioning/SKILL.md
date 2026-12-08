@@ -45,7 +45,7 @@ Use [TROUBLESHOOTING.md](TROUBLESHOOTING.md) only after a command fails. Use [RE
 
 ## Identity rules
 
-- Agent mode reads the role from `GITHUB_AGENT_ENFORCED_ROLE`, which must be set outside the agent's control. A `--role` argument that selects a different identity is rejected.
+- Agent mode is for a process whose operating system, container, virtual machine, or credential broker already exposes only one role. It requires `GITHUB_AGENT_ISOLATION` (`os-account`, `container`, `virtual-machine`, or `credential-broker`) and `GITHUB_AGENT_ENFORCED_ROLE`. The config file must contain that role and no other. A different `--role` or `--config` is rejected. Those variables are not a boundary if the agent can change its own environment.
 - Provisioning mode may name a role. Say, before using it, that the same operating-system user can still read any key that user can read. A wrapper script is not the isolation boundary.
 - Do not change global Git config, signing settings, existing GitHub credentials, or repository visibility.
 - Do not disable TLS verification.

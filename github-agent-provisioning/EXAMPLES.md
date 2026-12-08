@@ -69,10 +69,10 @@ bash scripts/bash/invoke-auth.sh \
 Agent Git read, with the role variable set by the service manager rather than by the agent:
 
 ```bash
-GITHUB_AGENT_ENFORCED_ROLE=developer \
+GITHUB_AGENT_ISOLATION=os-account GITHUB_AGENT_ENFORCED_ROLE=developer \
   bash scripts/bash/invoke-git.sh \
   --config "$HOME/.config/github-agent-provisioning/config.json" -- \
-  ls-remote https://github.example.invalid/example-org/example-repo.git
+  ls-remote https://git.example.invalid/example-org/example-repo.git
 ```
 
 Windows uses `scripts/powershell/Invoke-Auth.ps1` and `Invoke-Git.ps1`. Those scripts were not executed during authoring.

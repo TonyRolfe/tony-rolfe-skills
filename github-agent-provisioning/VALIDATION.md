@@ -10,7 +10,19 @@ Negative tests must be reads or other calls that cannot create or delete data. `
 
 ## Automated suite
 
-Executed in this authoring environment on macOS, Python 3.14.10, cryptography 49.0.0. Not executed on Linux or Windows. Bash scripts were syntax-checked with `bash -n` on macOS. PowerShell scripts were not executed.
+Executed in this authoring environment on macOS, Python 3.14.10, cryptography 49.0.0. Not executed on Linux or Windows. `pwsh` is not installed here, so the PowerShell scripts were not executed.
+
+From the repository root:
+
+```bash
+python3 -m venv github-agent-provisioning/.venv
+github-agent-provisioning/.venv/bin/pip install -r github-agent-provisioning/scripts/python/requirements.txt
+PYTHONPATH=github-agent-provisioning/scripts/python \
+  github-agent-provisioning/.venv/bin/python -m unittest discover \
+  -s github-agent-provisioning/tests -v
+```
+
+From the skill directory the same paths are relative to that directory:
 
 ```bash
 cd github-agent-provisioning
@@ -19,7 +31,7 @@ python3 -m venv .venv
 PYTHONPATH=scripts/python .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The suite covers config parsing and rejection, JWT claims and RS256, expiry and renewal against a fake clock, repository and permission scope, API base URL selection, HTTP 401 redaction, timeouts, malformed JSON, secret redaction, TLS verification left enabled in source, agent-mode role rejection, Git credential store suppression, host mismatch, token environment stripping, and Windows-shaped absolute paths. Keys are generated in memory. No PEM is committed.
+The suite covers config parsing and rejection, JWT claims and RS256, expiry and renewal against a fake clock, repository and permission scope, installation-policy checks before a token is minted, API base URL selection, HTTP 401 redaction, timeouts, malformed JSON, secret redaction, TLS verification left enabled in source, agent-mode isolation and role rejection, Git credential store suppression, host and repository-path mismatch, URL rewrite and `http.extraHeader` refusal, `gh` argument scope without putting a token in argv, and Windows-shaped absolute paths. Keys are generated in memory. No PEM is committed.
 
 ## Live checks
 

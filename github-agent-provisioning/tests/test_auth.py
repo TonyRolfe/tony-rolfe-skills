@@ -24,6 +24,15 @@ from pathlib import Path
 from typing import Optional
 
 
+def _installation() -> dict:
+    return {
+        "id": 100000,
+        "repository_selection": "selected",
+        "suspended_at": None,
+        "account": {"login": "example-org", "id": 1, "type": "Organization"},
+    }
+
+
 def _response(status: int, payload: object, headers: Optional[dict] = None) -> HttpResponse:
     return HttpResponse(status, headers or {}, json.dumps(payload).encode("utf-8"))
 
@@ -81,23 +90,25 @@ class ClientTests(unittest.TestCase):
     def test_token_request_scope_renewal_and_redaction(self) -> None:
         config, role, pem = self._role_and_config()
         now = {"value": datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)}
-        calls = {"count": 0}
+        calls = {"posts": 0, "gets": 0}
 
         def transport(request: HttpRequest) -> HttpResponse:
-            calls["count"] += 1
             self.assertTrue(request.url.startswith("https://api.example.invalid/"))
             self.assertEqual(request.timeout, 5)
             self.assertNotIn("ghp_sentinel", request.headers.get("Authorization", ""))
+            if request.method == "GET":
+                calls["gets"] += 1
+                return _response(200, _installation())
             if request.method == "POST":
+                calls["posts"] += 1
                 body = json.loads(request.body.decode("utf-8"))
                 self.assertEqual(body["repositories"], ["example-repo"])
                 self.assertEqual(body["permissions"]["contents"], "read")
                 self.assertNotIn("workflows", body["permissions"])
-                expires = now["value"] + timedelta(minutes=30)
-                if calls["count"] > 1:
-                    expires = now["value"] + timedelta(hours=1)
+                lifetime = timedelta(minutes=30) if calls["posts"] == 1 else timedelta(hours=1)
+                expires = now["value"] + lifetime
                 return _response(201, {
-                    "token": "ghs_examplesecret{0}".format(calls["count"]),
+                    "token": "ghs_examplesecret{0}".format(calls["posts"]),
                     "expires_at": expires.strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "permissions": {"contents": "read", "metadata": "read"},
                     "repositories": [{"full_name": "example-org/example-repo"}],
@@ -109,17 +120,20 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("ghs_examplesecret", repr(first))
         self.assertNotIn("ghs_examplesecret", str(first))
         again = client.installation_token()
-        self.assertEqual(calls["count"], 1)
+        self.assertEqual(calls["posts"], 1)
+        self.assertEqual(calls["gets"], 1)
         self.assertEqual(first.secret(), again.secret())
         now["value"] = now["value"] + timedelta(minutes=40)
         renewed = client.installation_token()
         self.assertNotEqual(renewed.secret(), first.secret())
-        self.assertEqual(calls["count"], 2)
+        self.assertEqual(calls["posts"], 2)
 
     def test_fail_closed_on_scope_errors_timeout_and_http_errors(self) -> None:
         config, role, pem = self._role_and_config()
 
         def mismatch(request: HttpRequest) -> HttpResponse:
+            if request.method == "GET":
+                return _response(200, _installation())
             return _response(201, {
                 "token": "ghs_examplesecret",
                 "expires_at": "2026-12-08T13:00:00Z",
@@ -138,6 +152,8 @@ class ClientTests(unittest.TestCase):
             client.installation_token()
 
         def extra_repo(request: HttpRequest) -> HttpResponse:
+            if request.method == "GET":
+                return _response(200, _installation())
             return _response(201, {
                 "token": "ghs_examplesecret",
                 "expires_at": "2026-12-08T13:00:00Z",
@@ -164,6 +180,8 @@ class ClientTests(unittest.TestCase):
         self.assertIn("timed out", str(caught.exception))
 
         def denied(request: HttpRequest) -> HttpResponse:
+            if request.method == "GET":
+                return _response(200, _installation())
             return _response(401, {"message": "bad credentials Bearer ghs_examplesecret"})
 
         client = GitHubAppClient(config, role, pem, denied)
@@ -219,6 +237,22 @@ class ClientTests(unittest.TestCase):
         )
         self.assertTrue(token.expired(datetime(2026, 12, 8, 11, 59, 30, tzinfo=timezone.utc)))
         self.assertFalse(token.expired(datetime(2026, 12, 8, 11, 0, tzinfo=timezone.utc)))
+
+    def test_token_request_rejects_all_repository_installations(self) -> None:
+        config, role, pem = self._role_and_config()
+        calls = {"post": 0}
+
+        def transport(request: HttpRequest) -> HttpResponse:
+            if request.method == "POST":
+                calls["post"] += 1
+            payload = _installation()
+            payload["repository_selection"] = "all"
+            return _response(200, payload)
+
+        client = GitHubAppClient(config, role, pem, transport)
+        with self.assertRaises(AuthError):
+            client.installation_token()
+        self.assertEqual(calls["post"], 0)
 
     def test_error_helper_redacts(self) -> None:
         message = github_error_message(b'{"message":"bad ghp_abcdefghijklmnopqrstuvwxyz1234567890"}')
