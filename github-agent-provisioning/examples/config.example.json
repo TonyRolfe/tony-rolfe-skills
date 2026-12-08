@@ -1,0 +1,27 @@
+{
+  "api_base_url": "https://api.example.invalid",
+  "git_host": "git.example.invalid",
+  "api_version": "2026-03-10",
+  "http_timeout_seconds": 30,
+  "graphql_url": null,
+  "roles": {
+    "developer": {
+      "app_id": "100000",
+      "client_id": "Iv1.exampleclientid",
+      "issuer": "client_id",
+      "installation_id": 100000,
+      "private_key_path": "/opt/agent-keys/developer.pem",
+      "repositories": ["example-org/example-repo"],
+      "permissions": {
+        "metadata": "read",
+        "contents": "write",
+        "issues": "write",
+        "pull_requests": "write",
+        "actions": "read",
+        "checks": "read"
+      },
+      "explicit_approvals": [],
+      "allow_all_repositories": false
+    }
+  }
+}
