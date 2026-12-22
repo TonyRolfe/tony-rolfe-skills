@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDLC"
+  short_description: "Drive an idea through an owner-accepted MVP"
+  default_prompt: "Use $sdlc to resume my project and continue the next authorized work."
