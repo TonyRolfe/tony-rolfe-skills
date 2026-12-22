@@ -1,0 +1,4 @@
+interface:
+  display_name: "To SRS"
+  short_description: "Write a versioned software requirements specification"
+  default_prompt: "Use $to-srs to draft a standalone SRS for this feature."

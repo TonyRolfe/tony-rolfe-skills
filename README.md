@@ -10,10 +10,67 @@ Inspired by [Matt Pocock's skills collection](https://github.com/mattpocock/matt
 
 | Skill | Description |
 |-------|-------------|
+| [sdlc](./sdlc/SKILL.md) | Drive or resume a project from discovery through owner acceptance, release and evaluation. |
+| [to-srs](./to-srs/SKILL.md) | Draft or revise a standalone Software Requirements Specification without starting implementation. |
 | [sync-repos](./sync-repos/SKILL.md) | Sync all git repositories in a multi-repo workspace to their non-prod branch. Discovers branching strategy from docs before asking. |
 | [security-audit](./security-audit/SKILL.md) | Run a full security audit across all repos in a multi-repo workspace. Discovers configured security tools, installs missing tooling, creates deduplicated issues per finding, and produces a shareable HTML summary report. |
 
 ---
+
+## SDLC and To SRS installation
+
+Each directory works on its own. Install both for separate commands. The workflows use Markdown and require no service, package or companion skill. A coding agent still needs the appropriate project tools and permissions for actual delivery.
+
+From a fresh directory on macOS or Linux, install for Codex with the following commands. Reuse an existing checkout if you have one. The copy skips existing installations.
+
+```bash
+git clone https://github.com/TonyRolfe/tony-rolfe-skills.git
+cd tony-rolfe-skills
+dest="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$dest"
+for name in sdlc to-srs; do
+  if [ ! -e "$dest/$name" ] && [ ! -L "$dest/$name" ]; then
+    cp -R "$name" "$dest/$name"
+  fi
+done
+```
+
+For Windows PowerShell, run from the repository root after cloning.
+
+```powershell
+$base = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
+$dest = Join-Path $base "skills"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+foreach ($name in "sdlc", "to-srs") {
+  $target = Join-Path $dest $name
+  if (!(Test-Path -LiteralPath $target)) { Copy-Item -Recurse -LiteralPath $name -Destination $target }
+}
+```
+
+For Bob, copy the same directories to `~/.bob/skills/` globally or `.bob/skills/` in the workspace. Use the host's invocation syntax. Copies are snapshots. To update, review differences against a fresh checkout and preserve local edits before replacing an installed copy.
+
+Open a fresh Codex conversation and check the skills list for SDLC and To SRS. Try these in a project workspace.
+
+```text
+$sdlc I want to build an application to manage household inventory.
+$sdlc Create only an SRS for this feature.
+$to-srs Draft a standalone SRS for sharing a parking space.
+$sdlc Review our requirements.
+$sdlc Evaluate implementation alternatives.
+$sdlc Continue implementation.
+$sdlc Prepare the MVP for acceptance.
+$sdlc Assess release readiness.
+$sdlc Perform a post-release review.
+$sdlc Show me the current status.
+$sdlc Prepare a handoff for another conversation.
+$sdlc Resume the current project.
+```
+
+The owner approves the requirements baseline and judges the working candidate. The agent handles technical decisions within existing authority. Approval does not expand spending or publishing permissions. Status and assessments are read-only. Both SRS-only routes stop with requirements.
+
+For ongoing projects, SDLC reuses existing records or starts with `docs/sdlc/<effort>/STATE.md`. Pass the record path when multiple efforts share a workspace. A fresh conversation can resume from the record even without a temporary handoff. The agent reconciles claims with available evidence before continuing. Optional specialists and parallel agents are used only when available and authorized.
+
+See the [isolated evaluation guide](tests/sdlc/README.md) for behavioral checks.
 
 ## Installation
 
