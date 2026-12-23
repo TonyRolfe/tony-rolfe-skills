@@ -1,0 +1,6 @@
+# Runtime dependency for RS256 JWT signing.
+# GitHub's documented Python example uses PyJWT plus cryptography.
+# This reference utility signs with cryptography directly so there is one dependency.
+# The range was selected from the cryptography project; the exact version executed
+# in this repository is recorded in VALIDATION.md after the test run.
+cryptography>=44,<50
