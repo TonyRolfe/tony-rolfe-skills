@@ -1,4 +1,4 @@
 interface:
   display_name: "SDLC"
-  short_description: "Drive an idea through an owner-accepted MVP"
+  short_description: "Guide delivery from SRS approval to live acceptance"
   default_prompt: "Use $sdlc to resume my project and continue the next authorized work."
