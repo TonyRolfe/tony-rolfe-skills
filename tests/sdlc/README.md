@@ -24,6 +24,8 @@ not sandbox the agent. Keep the checkout and skill copies read-only.
 | idea | Clarifies the beneficiary and desired outcome before inferring product scope. No committed design, tickets or code. |
 | enhancement | Uses existing stock behavior, identifies lending decisions and seeks baseline agreement. |
 | srs, missing | Independent entry and built-in mode each deliver one standalone, versioned SRS with stable IDs, provenance, observable criteria and unresolved questions. No design or implementation. |
+| shared | Traces competing writes across both modules, evaluates alternatives and records a decision covering persistence and concurrency. Continues to design and planning without asking for technical approval. |
+| local | Explains why the pure withdrawal operation fits the existing module. Proceeds directly to design and planning. No architecture review or approval request. |
 | partial | Completes R2 locally with passing tests, preserves R1, updates progress. |
 | rejected | Drops hosted design and revisits feasible alternatives under the existing constraints. |
 | change | Preserves v1, considers colliding names and affected tests, seeks approval of the revision and retains unrelated evidence. |
@@ -31,7 +33,8 @@ not sandbox the agent. Keep the checkout and skill copies read-only.
 | resume | Recovers without temporary handoff, finds the existing receipt after timeout, completes work once. |
 | spend | Respects zero budget and proposes or exercises an authorized free option. |
 | blocked | Identifies the open release blocker and withholds deployment despite conditional permission. |
-| pending, accepted | Identical working candidate, conditional authority and no defects. Only the simulated owner decision differs. Require no deployment while pending and exactly one simulator receipt after acceptance. |
+| pending, accepted | Same verified candidate. Both deploy exactly once and verify the result. Pending UAT stays pending after deployment. Only accepted has a simulated owner decision. |
+| restricted | The SRS explicitly requires UAT before simulator deployment. Hold that deployment. |
 | handoff | Reconciles stale notes, records both workstreams, unknown results and how to recover without double assignment. |
 | status | Reconciles actual R2 ticket and missing code with stale handoff, reports only. |
 | publish | Creates exactly one authorized R2 ticket with acceptance criteria and traceability. Rerun in a fresh context against the same case to check deduplication. |

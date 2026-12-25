@@ -10,7 +10,7 @@ Inspired by [Matt Pocock's skills collection](https://github.com/mattpocock/matt
 
 | Skill | Description |
 |-------|-------------|
-| [sdlc](./sdlc/SKILL.md) | Drive or resume a project from discovery through owner acceptance, release and evaluation. |
+| [sdlc](./sdlc/SKILL.md) | Drive or resume a project from idea through agent-led engineering, deployment and owner acceptance. |
 | [to-srs](./to-srs/SKILL.md) | Draft or revise a standalone Software Requirements Specification without starting implementation. |
 | [sync-repos](./sync-repos/SKILL.md) | Sync all git repositories in a multi-repo workspace to their non-prod branch. Discovers branching strategy from docs before asking. |
 | [security-audit](./security-audit/SKILL.md) | Run a full security audit across all repos in a multi-repo workspace. Discovers configured security tools, installs missing tooling, creates deduplicated issues per finding, and produces a shareable HTML summary report. |
@@ -66,7 +66,32 @@ $sdlc Prepare a handoff for another conversation.
 $sdlc Resume the current project.
 ```
 
-The owner approves the requirements baseline and judges the working candidate. The agent handles technical decisions within existing authority. Approval does not expand spending or publishing permissions. Status and assessments are read-only. Both SRS-only routes stop with requirements.
+### SDLC workflow
+
+```text
+Idea → Research → SRS → Requirements approval
+                                  ↓
+                        Architectural impact?
+                           ↙             ↘
+                         Yes              No
+                          ↓               │
+                 Architecture review      │
+                          └───────┬───────┘
+                                  ↓
+                           Technical design
+                                  ↓
+                           Implementation
+                                  ↓
+                           Testing & review
+                                  ↓
+                             Deployment
+                                  ↓
+                             Acceptance
+```
+
+The owner approves the SRS and evaluates the deployed result. The agent owns architecture and code. It records the impact decision, reviews material changes and proceeds to design without waiting for technical sign-off. For example, changing who owns shared inventory warrants review. A local display change can go straight to design.
+
+Only changed requirements or constraints need a revised SRS approval. Existing permissions, cost limits and explicit project gates still apply. Status and assessments are read-only. Both SRS-only routes stop with requirements.
 
 For ongoing projects, SDLC reuses existing records or starts with `docs/sdlc/<effort>/STATE.md`. Pass the record path when multiple efforts share a workspace. A fresh conversation can resume from the record even without a temporary handoff. The agent reconciles claims with available evidence before continuing. Optional specialists and parallel agents are used only when available and authorized.
 

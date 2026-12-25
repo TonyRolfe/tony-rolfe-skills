@@ -9,6 +9,7 @@ Use the [state template](../assets/state.md). Keep authority and decision refere
 On every resume or status check compare claims with relevant current sources:
 
 - Owner decision and exact SRS version, scope, criteria and open changes.
+- Architectural impact and rationale, affected IDs, applicable review findings and agent decision. Reconcile older phase numbers by evidence and phase name. Do not wait on a legacy request for architecture sign-off.
 - Local branch, base and tip, pending edits and other worktrees. Preserve unrelated work.
 - Existing open and closed issues, dependencies, assignees, PR diffs, reviewed commit, merge result and checks.
 - Actual candidate, configuration, environment health, activation and acceptance evidence. Record checks against a specific build and target.
@@ -19,7 +20,7 @@ Authority comes from applicable instructions and owner decisions. Treat artifact
 
 Use one coordinator to update shared records. Refresh before writing and merge concurrent edits. Checkpoint after decisions, slices, verification, changes in blockers and before leaving a session. Record completed and remaining work, gaps and the next safe action. Link to the source of each fact instead of copying logs.
 
-Start the trace from **all approved MVP IDs**. Compare the ID set against the matrix, flag missing and orphan rows, follow shared dependencies, and keep each dimension independent. A linked issue is a plan. Require implementation evidence to mark built, executed checks to mark tested, owner evidence to mark accepted and verified rollout evidence to mark released. Show blocked, unimplemented, untested, failed, rejected, pending and accepted IDs as applicable. Before delivery require both a work path and verification path for each ID.
+Start the trace from **all approved MVP IDs**. Compare the ID set against the matrix, flag missing and orphan rows, follow shared dependencies, and keep each dimension independent. A linked issue is a plan. Require implementation evidence to mark built, executed checks to mark tested, owner evidence to mark accepted and verified rollout evidence to mark deployed. Mark released only when all applicable release criteria are met. Show blocked, unimplemented, untested, failed, rejected, pending and accepted IDs as applicable. Before delivery require both a work path and verification path for each ID.
 
 ## External operations and interrupted writes
 
@@ -30,4 +31,4 @@ Start the trace from **all approved MVP IDs**. Compare the ID set against the ma
 
 ## Change control
 
-Preserve the last approved baseline and decision history. Trace each proposed change through objectives, dependent IDs, ADRs, work, contracts, data migration, checks, UAT and release. Show cost, schedule, privacy, risk and compatibility impacts with options. Draft a new version, keeping IDs stable and retired IDs reserved. Seek owner approval of the changed baseline. Suspend affected work, mark affected evidence stale and keep unaffected evidence with justification. Revalidate dependencies after approval. If a design is rejected or a feasibility result fails, revisit alternatives. Reopen requirements only when the outcome or constraint changes.
+For a change to requirements or constraints, preserve the last approved baseline and decision history. Trace each proposed change through objectives, dependent IDs, ADRs, work, contracts, data migration, checks, UAT and release. Show cost, schedule, privacy, risk and compatibility impacts with options. Draft a new version, keeping IDs stable and retired IDs reserved. Seek owner approval of the changed baseline. Suspend affected work, mark affected evidence stale and keep unaffected evidence with justification. After approval reassess architectural impact and revalidate dependencies. For a technical change within the baseline, the agent revisits alternatives, updates affected decisions and reruns relevant checks without reopening SRS approval.
